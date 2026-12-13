@@ -743,7 +743,7 @@ window.FAMILY = {
       },
       facts: [
         { t: 'Жена Николая Яковлевича Илюшкина (1908–1980), урождённая Иванушкова; у них было семеро детей. Два её фото опубликованы на странице мужа в «Бессмертном полку», в разделе «Семья солдата».', r: 'doc', f: false, s: ['wikiNYa', 'muz1418', 'moypolkNYa'] },
-        { t: 'В Глинском в 1881–1884 годах у Василия Матвеева Иванушкова и Натальи Ивановой записаны Матрона, Михаил и Матвей. Известны и другие Иванушковы. Считать Василия отцом Пелагеи по одному отчеству нельзя. Нужны её собственные записи о рождении и браке.', r: 'hyp', f: true, s: ['ivanushkovy10'] }
+        { t: 'В Глинском в 1881–1889 годах у Василия Матвеева Иванушкова и Натальи Ивановой записаны Матрона, Михаил, Матвей и Иоанн. Известны и другие Иванушковы. Считать Василия отцом Пелагеи по одному отчеству нельзя. Нужны её собственные записи о рождении и браке.', r: 'hyp', f: true, s: ['ivanushkovy10'] }
       ]
     },
     {
@@ -4207,8 +4207,8 @@ window.FAMILY = {
     pmvLekma: { t: 'Первая мировая: уроженцы д. Лекма Перемутской волости (Шалагин Назар Павлович, Панов Иван Филиппович и др.)',
       urls: [['Шалагин Н. П.', 'https://gwar.mil.ru/heroes/chelovek_gospital20713457/'], ['Панов И. Ф.', 'https://gwar.mil.ru/heroes/chelovek_gospital21708404/']] },
     ivanushkovy10: { t: 'Иванушковы в метриках Глинского. Возможная связь с семьёй Пелагеи проверяется',
-      ref: 'ГАВО, ф. 496, оп. 66, д. 183. Рождения 1881–1884 годов, брак № 8 за 1888 год',
-      urls: [['Выписки и проверка родства', 'research-hero-family.html#ivanushkovy'], ['Крещение Петра', 'https://gosarchive.gov35.ru/archive1/unit/453580#30'], ['Брак Якова', 'https://gosarchive.gov35.ru/archive1/unit/453580#199'], ['Матрона', 'https://gosarchive.gov35.ru/archive1/unit/453580#28'], ['Михаил', 'https://gosarchive.gov35.ru/archive1/unit/453580#56'], ['Матвей', 'https://gosarchive.gov35.ru/archive1/unit/453580#97']] },
+      ref: 'ГАВО, ф. 496, оп. 66, д. 183. Рождения 1881–1889 годов, брак № 8 за 1888 год',
+      urls: [['Выписки и проверка родства', 'research-hero-family.html#ivanushkovy'], ['Крещение Петра', 'https://gosarchive.gov35.ru/archive1/unit/453580#30'], ['Брак Якова', 'https://gosarchive.gov35.ru/archive1/unit/453580#199'], ['Матрона', 'https://gosarchive.gov35.ru/archive1/unit/453580#28'], ['Михаил', 'https://gosarchive.gov35.ru/archive1/unit/453580#56'], ['Матвей', 'https://gosarchive.gov35.ru/archive1/unit/453580#97'], ['Иоанн', 'https://gosarchive.gov35.ru/archive1/unit/453580#212'], ['Семьи в 1889 году', 'research-hero-family.html#families1889']] },
     schoolGlinsko10: { t: 'Глинская школа в справочнике 1912 года и в биографии Николая',
       ref: 'Список населённых мест Новгородской губернии, вып. IX, с. 28–29, Горская волость, № 5',
       urls: [['Справочник', 'https://booksite.ru/fulltext/spis/nas/mest/Cher/Spisok_Cherepovec.pdf#page=20'], ['Биография', 'https://www.booksite.ru/war1941-1945/18_27.html'], ['Сопоставление', 'research-hero-family.html#school1912']] },
