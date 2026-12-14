@@ -620,11 +620,13 @@
     const facts = D.people.reduce((n, p) => n + p.facts.filter(isNew).length, 0)
       + D.places.reduce((n, pl) => n + pl.facts.filter(isNew).length, 0);
     document.getElementById('stats').append(
-      stat(main.length, 'человек в дереве'),
-      stat(D.people.filter(p => p.f).length, 'новых людей', true),
-      stat(facts, 'новых сведений и уточнений', true),
-      stat(D.places.filter(pl => pl.f).length, 'новых мест', true),
-      stat(D.people.filter(p => p.hyp).length, 'возможных родственников'));
+      stat(D.people.length, 'всего карточек'),
+      stat(main.length, 'в основном дереве'),
+      stat(D.people.length - main.length, 'связь с семьёй проверяется'),
+      stat(D.people.filter(p => p.f).length, 'новых карточек', true),
+      stat(facts, 'новых сведений и уточнений', true));
+    const newPlaces = D.places.filter(pl => pl.f).length;
+    if (newPlaces) document.getElementById('stats').append(stat(newPlaces, 'новых мест', true));
     document.getElementById('updated').textContent = `Обновлено ${D.updated}. ${D.status}`;
   }
 
