@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261230-branches1">
+<link rel="stylesheet" href="assets/style.css?v=20261231-kornyagovo1">
 </head>
 <body>
 <header class="top">
@@ -21,8 +21,8 @@
     <p class="lead">Дерево построено по рассказам семьи и найденным архивным документам. <span class="g">Зелёным</span> отмечены новые находки, в том числе гипотезы. Пунктирная рамка означает, что родство ещё проверяется. <a href="research-hero-family.html">Как проверяем связь с Илюшкиными из Глинского</a>. У каждого факта есть источник и оценка надёжности.</p>
     </div>
     <div data-father hidden>
-      <h1>Родословная по отцу</h1>
-      <p class="lead">Поиск начинается с Олега Меркулова. Имя его отца пока неизвестно. В старых источниках встречаются <a href="#candidates">однофамильцы</a>. Их родство с Олегом предстоит проверить.</p>
+      <h1>Меркуловы из Корнягова</h1>
+      <p class="lead">Отец Олега — <strong>Владимир Меркулов</strong>. Выше него пунктиром показаны возможные родственные связи. <a href="#findings">Что удалось найти в документах</a></p>
     </div>
     <div class="stats" id="stats"></div>
     <p class="updated" id="updated"></p>
@@ -37,8 +37,8 @@
     </label>
     <div class="section-links">
     <a href="#tree">Дерево</a>
-    <a href="#findings" data-mother>Новые находки</a>
-    <a href="#places" data-mother>Места</a>
+    <a href="#findings">Новые находки</a>
+    <a href="#places">Места</a>
     <a href="#candidates" id="candidates-link">Возможные родственники</a>
     <a href="#plan">Что дальше</a>
     <a href="#sources">Источники</a>
@@ -76,23 +76,25 @@
         <aside id="panel" class="panel" hidden aria-live="polite"></aside>
       </div>
       <p class="hint" data-mother>Колёсико мыши или два пальца — масштаб, перетаскивание — сдвиг. Нажмите на человека, чтобы открыть факты и источники. Наведите на линию, чтобы увидеть, чем подтверждена связь. Карточки с пунктирной рамкой — возможные родственники: родство не доказано, переключатель «Возможные родственники» их скрывает.</p>
-      <p class="hint" data-father hidden>Нажмите на карточку, чтобы увидеть источник. <a href="#plan">Какие документы помогут найти отца?</a></p>
+      <p class="hint" data-father hidden>Выберите человека, чтобы прочитать его историю. Снимите галочку «Возможные родственники», чтобы оставить только Олега и Владимира. <a href="#plan">Как проверить остальные связи</a></p>
       <noscript><p class="hint">Для интерактивного дерева нужен JavaScript.</p></noscript>
     </div>
   </section>
 
-  <section id="findings" class="section" data-mother>
+  <section id="findings" class="section">
     <div class="wrap">
       <h2>Новые находки</h2>
-      <p class="sub">Новые сведения и уточнения отмечены зелёным. <a href="research-hero-family.html#vauch1865">Кого Яков крестил в Глинском</a> · <a href="research-2026-10-31.html">Итог глубокого исследования и оценка эффективности</a> · <a href="research-2026-10-30.html">Первые два раунда</a>.</p>
+      <p class="sub" data-father hidden>В каждой карточке указаны источники. Документ может подтверждать событие в жизни человека, пока связь этого человека с семьёй ещё проверяется.</p>
+      <p class="sub" data-mother>Новые сведения и уточнения отмечены зелёным. <a href="research-hero-family.html#vauch1865">Кого Яков крестил в Глинском</a> · <a href="research-2026-10-31.html">Итог глубокого исследования и оценка эффективности</a> · <a href="research-2026-10-30.html">Первые два раунда</a>.</p>
       <div id="findings-body"></div>
     </div>
   </section>
 
-  <section id="places" class="section" data-mother>
+  <section id="places" class="section">
     <div class="wrap">
       <h2>Места</h2>
-      <p class="sub">Где жила семья и что об этих местах удалось узнать. Зелёным выделены новые места и дополнения к прежним записям.</p>
+      <p class="sub" data-father hidden>В каком приходе крестили детей и где хранились сведения о деревенских семьях.</p>
+      <p class="sub" data-mother>Где жила семья и что об этих местах удалось узнать. Зелёным выделены новые места и дополнения к прежним записям.</p>
       <div id="places-body"></div>
     </div>
   </section>
@@ -101,11 +103,11 @@
     <div class="wrap">
       <div data-father hidden>
         <h2>Однофамильцы в документах</h2>
-        <p class="sub">Весьегонский край известен по материнской ветви. Происхождение отца пока неизвестно. Эти записи собраны отдельно и не входят в число родственников.</p>
+        <p class="sub">По этим записям не удалось установить связь с Корняговом. Упомянутые здесь люди в схему не входят.</p>
       </div>
       <div data-mother>
       <h2>Возможные родственники и однофамильцы</h2>
-      <p class="sub">Эти люди могут быть нашими, но доказательств нет. Для каждого указано, что совпадает и что не совпадает. В дерево как факт они не внесены: часть из них показана на схеме серыми пунктирными карточками с пометкой «гипотеза».</p>
+      <p class="sub">Эти люди могут быть нашими, но доказательств нет. Для каждого указано, что совпадает и что не совпадает. В дерево как факт они не внесены: часть из них показана на схеме пунктирными карточками с пометкой «гипотеза».</p>
       </div>
       <div id="candidates-body"></div>
     </div>
@@ -115,7 +117,7 @@
     <div class="wrap">
       <h2>Что дальше</h2>
       <p class="sub" data-mother>Запросы в архивы и вопросы к родным, которые могут продвинуть дерево дальше.</p>
-      <p class="sub" data-father hidden>Как установить первое поколение по отцу и проверить следующую связь.</p>
+      <p class="sub" data-father hidden>Какие записи могут подтвердить или исключить каждую из версий.</p>
       <div id="plan-body"></div>
     </div>
   </section>
@@ -124,7 +126,7 @@
     <div class="wrap">
       <h2>Источники</h2>
       <p class="sub" data-mother>Все документы и публикации, на которые опирается дерево. Фрагменты сканов взяты из открытых баз Минобороны: ОБД «Мемориал», «Память народа», «Память героев Великой войны» (gwar.mil.ru).</p>
-      <p class="sub" data-father hidden>Публикации Весьегонской библиотеки проверены по сохранённым копиям. Сайт библиотеки может ограничивать доступ.</p>
+      <p class="sub" data-father hidden>Ссылки на обе стороны анкеты приведены отдельно. Публикации Весьегонской библиотеки проверены по сохранённым копиям. Некоторые страницы могут открываться не во всех сетях.</p>
       <div id="sources-body"></div>
     </div>
   </section>
@@ -133,8 +135,8 @@
 <footer>
   <div class="wrap">
     <p><b>Надёжность.</b> «Подтверждено документом» — факт прямо записан в документе. «Вероятно» — сходится несколько признаков, но прямого документа нет. «Предположение» — гипотеза, её нужно проверить. «Со слов семьи» — рассказ родных.</p>
-    <p>О живущих родственниках на сайте только имена. Первоначальное исследование и сайт подготовлены с помощью Claude (Anthropic). Последующие раунды исследования и проверка источников выполнены с помощью Codex (OpenAI).</p>
-    <p><b>Фото.</b> Портрет Н. Я. Илюшкина — из Википедии (несвободный файл, источник — warheroes.ru). Его фронтовой и послевоенный снимки и фото жены — со страниц «Бессмертного полка» (polkrf.ru, moypolk.ru) из семейного архива; показаны со ссылкой на источник. Фото мемориальных досок — КПВ, Викисклад, лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Фото мест — Викисклад: открытки и снимки до 1917 г. и план Весьегонска 1905 г. (общественное достояние), Serge Zykov (<a href="https://creativecommons.org/licenses/by-sa/2.0/deed.ru" target="_blank" rel="noopener">CC BY-SA 2.0</a>), Владимир Федулов (CC BY-SA 4.0), Artem Svetlov (<a href="https://creativecommons.org/licenses/by/2.0/deed.ru" target="_blank" rel="noopener">CC BY 2.0</a>). У остальных людей фото пока нет.</p>
+    <p>Сведения о живущих родственниках сокращены. Первоначальное исследование и сайт подготовлены с помощью Claude (Anthropic). Последующие раунды исследования и проверка источников выполнены с помощью Codex (OpenAI).</p>
+    <p data-mother><b>Фото.</b> Портрет Н. Я. Илюшкина — из Википедии (несвободный файл, источник — warheroes.ru). Его фронтовой и послевоенный снимки и фото жены — со страниц «Бессмертного полка» (polkrf.ru, moypolk.ru) из семейного архива; показаны со ссылкой на источник. Фото мемориальных досок — КПВ, Викисклад, лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Фото мест — Викисклад: открытки и снимки до 1917 г. и план Весьегонска 1905 г. (общественное достояние), Serge Zykov (<a href="https://creativecommons.org/licenses/by-sa/2.0/deed.ru" target="_blank" rel="noopener">CC BY-SA 2.0</a>), Владимир Федулов (CC BY-SA 4.0), Artem Svetlov (<a href="https://creativecommons.org/licenses/by/2.0/deed.ru" target="_blank" rel="noopener">CC BY 2.0</a>). У остальных людей фото пока нет.</p>
   </div>
 </footer>
 
@@ -149,7 +151,7 @@
 </dialog>
 
 <script src="assets/data.js?v=20261230-branches1"></script>
-<script src="assets/father.js?v=20261230-branches1"></script>
-<script src="assets/app.js?v=20261230-branches1"></script>
+<script src="assets/father.js?v=20261231-kornyagovo1"></script>
+<script src="assets/app.js?v=20261231-kornyagovo1"></script>
 </body>
 </html>

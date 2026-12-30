@@ -12,7 +12,7 @@
   const SX = 272; // шаг по горизонтали между соседями
   const NW = 248; // ширина карточки
   const NH = 100; // высота карточки
-  const RY = 196; // шаг между поколениями
+  const stride = () => fatherMode() ? 151 : 196; // шаг между поколениями
   const PH = { x: 10, y: 14, w: 54, h: 72 }; // место под фото в карточке
   const TX = PH.x + PH.w + 10; // отступ текста справа от фото
   const REL = {
@@ -57,8 +57,8 @@
   /* ---------- схема дерева ---------- */
 
   const cx = p => p.x * SX;
-  const top = p => p.gen * RY;
-  const shortName = p => p.n1 + (p.n2 && !p.n2.startsWith('(') ? ' ' + p.n2 : '');
+  const top = p => p.gen * stride();
+  const shortName = p => p.id === 'andrey_kor' ? p.full : p.n1 + (p.n2 && !p.n2.startsWith('(') ? ' ' + p.n2 : '');
   const sourceTitles = keys => (keys || []).map(k => D.sources[k] && D.sources[k].t).filter(Boolean).join('; ');
 
   const svg = document.getElementById('tree-svg');
@@ -114,7 +114,7 @@
       if (!kids.length) return;
 
       const parents = ps.map(shortName).join(' и ');
-      const busY = t0 + NH + (RY - NH) / 2;
+      const busY = t0 + NH + (stride() - NH) / 2;
       const main = kids.filter(k => !k.p.hyp);
       const extra = kids.filter(k => k.p.hyp);
       let minX = dx;
@@ -125,7 +125,8 @@
         maxX = Math.max(dx, ...xs);
         const weak = main.every(k => k.r === 'prob' || k.r === 'hyp');
         const bus = `M${dx},${y0}V${busY}` + (maxX > minX ? `M${minX},${busY}H${maxX}` : '');
-        edge(g, bus, weak ? 'prob' : 'doc', main.every(k => k.f));
+        const rowGrade = weak ? (main.every(k => k.r === 'hyp') ? 'hyp' : 'prob') : 'doc';
+        edge(g, bus, rowGrade, main.every(k => k.f), main.length === 1 ? linkTip(parents, shortName(main[0].p), main[0].r, main[0].s) : '');
         main.forEach(k => edge(g, `M${cx(k.p)},${busY}V${top(k.p)}`, k.r, k.f, linkTip(parents, shortName(k.p), k.r, k.s)));
       }
       extra.forEach(k => {
@@ -153,6 +154,11 @@
     const g = sv('g', { class: 'ph' });
     g.append(sv('rect', { class: 'ph-bg', x: PH.x, y: PH.y, width: PH.w, height: PH.h, rx: 8 }));
     if (!p.photo) {
+      if (fatherMode()) {
+        const initial = p.n1[0] + (p.n2.startsWith('Меркулов') ? 'М' : '');
+        g.append(sv('text', {class:'p-initial', x:PH.x + PH.w/2, y:PH.y + 44}, initial));
+        return g;
+      }
       append(g, photoPlaceholder());
       return g;
     }
@@ -204,14 +210,14 @@
     const p = byId.oleg;
     const hint = sv('a', {
       href: '#plan', class: 'father-gap', 'aria-label': 'Отец Олега. Как найти имя?',
-      transform: `translate(${cx(p) - NW / 2},${top(p) - RY})`
+      transform: `translate(${cx(p) - NW / 2},${top(p) - stride()})`
     });
     hint.append(
       sv('rect', { width: NW, height: NH, rx: 12 }),
       sv('text', { x: NW / 2, y: 29 }, 'Отец Олега'),
       sv('text', { x: NW / 2, y: 53 }, 'Имя пока неизвестно'),
       sv('text', { x: NW / 2, y: 78 }, 'Как установить имя?'),
-      sv('path', { d: `M${NW / 2},${NH}V${RY}` }));
+      sv('path', { d: `M${NW / 2},${NH}V${stride()}` }));
     gDeco.append(hint);
   }
 
@@ -232,25 +238,40 @@
 
   function drawGenLabels() {
     gLabels.textContent = '';
-    if (missingFather() && visible().length === 1) return;
+    if (fatherMode() && (visible().length <= 2 || svg.getBoundingClientRect().width < 960)) return;
     const vis = visible();
     const left = Math.min(...vis.map(p => cx(p) - NW / 2)) - 28;
     const gens = new Set(vis.map(p => p.gen));
     const from = D.genFrom || 0;
     (D.genLabels || []).forEach((t, i) => {
-      if (gens.has(from + i)) gLabels.append(sv('text', { x: left, y: (from + i) * RY + NH / 2 + 4 }, t.toUpperCase()));
+      if (gens.has(from + i)) gLabels.append(sv('text', { x: left, y: (from + i) * stride() + NH / 2 + 4 }, t.toUpperCase()));
     });
   }
 
   // Длинные имена ужимаются по ширине карточки, плашки «новое» подгоняются под текст.
   function fitTexts() {
+    const narrow = fatherMode() && showHyp && svg.getBoundingClientRect().width < 680;
+    svg.classList.toggle('compact-branch', narrow);
     gNodes.querySelectorAll('.node').forEach(n => {
       if (n.classList.contains('hx') && !showHyp) return;
       [...n.children].filter(c => c.tagName === 'text').forEach(t => {
+        if (fatherMode()) {
+          const p = byId[n.dataset.id];
+          const parts = p.n1.split(' ');
+          const hasPatronymic = parts.length > 1;
+          const row = t.getAttribute('class');
+          const standard = { n1: [p.n1,30], n2: [p.n2,50], yr: [p.y,70], role: [p.role,89] };
+          const mobile = { n1: [parts[0],37], n2: [hasPatronymic ? parts.slice(1).join(' ') : p.n2,63],
+            yr: [p.y,70], role: [hasPatronymic ? p.n2 : p.role,89] };
+          const [label, y] = (narrow ? mobile : standard)[row];
+          t.textContent = label;
+          t.setAttribute('x', narrow ? NW / 2 : TX);
+          t.setAttribute('y', y);
+        }
         t.style.fontSize = '';
         let fs = parseFloat(getComputedStyle(t).fontSize) || 13;
         let guard = 0;
-        while (t.getComputedTextLength() > NW - TX - 10 && fs > 8 && guard++ < 24) {
+        while (t.getComputedTextLength() > NW - (narrow ? 10 : TX) - 10 && fs > 8 && guard++ < 24) {
           fs -= 0.5;
           t.style.fontSize = fs + 'px';
         }
@@ -259,6 +280,12 @@
       if (pg) {
         const t = pg.querySelector('text');
         const r = pg.querySelector('rect');
+        if (fatherMode()) {
+          pg.setAttribute('transform', 'translate(' + (NW - 8) + ',' + (narrow ? -15 : -10) + ')');
+          r.setAttribute('height', narrow ? 27 : 20);
+          r.setAttribute('rx', narrow ? 13 : 10);
+          t.setAttribute('y', narrow ? 20 : 14);
+        }
         const w = Math.ceil(t.getComputedTextLength()) + 16;
         if (w > 16) {
           r.setAttribute('x', -w);
@@ -286,11 +313,11 @@
   }
   function bounds() {
     const vis = visible();
-    const compact = missingFather() && vis.length === 1;
+    const compact = fatherMode() && (vis.length <= 2 || svg.getBoundingClientRect().width < 960);
     return {
       x1: Math.min(...vis.map(p => cx(p) - NW / 2)) - (compact ? 16 : 150),
       x2: Math.max(...vis.map(p => cx(p) + NW / 2)) + (compact ? 16 : 24),
-      y1: Math.min(...vis.map(top), missingFather() ? top(byId.oleg) - RY : Infinity) - (compact ? 16 : 52),
+      y1: Math.min(...vis.map(top), missingFather() ? top(byId.oleg) - stride() : Infinity) - (compact ? 16 : 52),
       y2: Math.max(...vis.map(p => top(p) + NH)) + (compact ? 16 : 24)
     };
   }
@@ -305,6 +332,7 @@
     const r = svg.getBoundingClientRect();
     const b = bounds();
     const fit = fitView();
+    if (fatherMode()) return fit;
     const readable = 0.6;
     if (fit.k >= readable) return fit;
     const k = clampK(Math.max(fit.k, Math.min(readable, r.height / (b.y2 - b.y1))));
@@ -312,7 +340,7 @@
   }
   function focusView(p) {
     const r = svg.getBoundingClientRect();
-    const k = Math.max(view.k, r.width < 700 ? 0.6 : 0.8);
+    const k = Math.max(view.k, r.width < 700 ? (fatherMode() ? 0.93 : 0.6) : 0.8);
     const shift = !panel.hidden && r.width >= 760 ? Math.min(430, r.width * 0.4) / 2 : 0;
     const lift = !panel.hidden && r.width < 760 ? r.height * 0.25 : 0;
     return { k, x: r.width / 2 - shift - cx(p) * k, y: r.height / 2 - lift - (top(p) + NH / 2) * k };
@@ -399,14 +427,14 @@
   svg.addEventListener('click', e => {
     if (moved > 6) return;
     const n = e.target.closest('.node');
-    if (n) select(n.dataset.id, false);
+    if (n) select(n.dataset.id, fatherMode());
     else clearSelection();
   });
   svg.addEventListener('keydown', e => {
     const n = e.target.closest && e.target.closest('.node');
     if (n && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
-      select(n.dataset.id, false);
+      select(n.dataset.id, fatherMode());
     }
     if (e.key === 'Escape') clearSelection();
   });
@@ -499,7 +527,7 @@
 
   function renderPanel(p, fam) {
     panel.textContent = '';
-    const badge = p.hyp
+    const badge = fatherMode() && p.id === 'vladimir_m' ? h('span', {class:'badge found'}, 'со слов семьи') : p.hyp
       ? h('span', { class: 'badge hyp' }, 'возможный родственник — родство не доказано')
       : p.f ? h('span', { class: 'badge found' }, 'найден в ходе исследования')
         : h('span', { class: 'badge known' }, 'известен ранее');
@@ -512,7 +540,7 @@
           h('div', { class: 'p-role' }, p.role),
           h('h2', { class: 'p-name' + (p.f ? ' found' : '') }, p.full),
           p.y ? h('div', { class: 'p-years' }, p.y) : null,
-          h('div', { class: 'p-badges' }, badge, p.living ? h('span', { class: 'badge known' }, 'о живущих — только имя') : null))),
+          h('div', { class: 'p-badges' }, badge, !fatherMode() && p.living ? h('span', { class: 'badge known' }, 'о живущих — только имя') : null))),
       p.photo ? h('p', { class: 'p-credit' }, p.photo.credit, photoSrc ? h('span', { class: 'src-links' }, links(photoSrc)) : null) : null,
       p.alt ? h('p', { class: 'p-alt' }, p.alt) : null,
       h('h3', {}, 'Факты и источники'),
@@ -558,6 +586,7 @@
     gNodes.querySelectorAll('.node.sel, .node.near').forEach(n => n.classList.remove('sel', 'near'));
     gEdges.querySelectorAll('.ug.near').forEach(g => g.classList.remove('near'));
     panel.hidden = true;
+    if (fatherMode()) { touched = false; animateTo(fitView()); }
     setParam(null);
   }
 
@@ -592,11 +621,16 @@
     hypToggle.checked = on;
     svg.classList.toggle('show-hyp', on);
     drawGenLabels();
-    if (on) requestAnimationFrame(fitTexts);
+    if (fatherMode()) fitTexts(); else if (on) requestAnimationFrame(fitTexts);
   }
   hypToggle.addEventListener('change', () => {
     setHyp(hypToggle.checked);
     if (!showHyp && selectedId && byId[selectedId].hyp) clearSelection();
+    if (fatherMode()) {
+      if (selectedId) clearSelection();
+      touched = false;
+      animateTo(fitView());
+    }
   });
 
   const center = () => {
@@ -643,6 +677,10 @@
     stats.hidden = missingFather() && D.people.length === 1;
     if (stats.hidden) return;
     const main = D.people.filter(p => !p.hyp);
+    if (fatherMode()) {
+      stats.append(stat(main.length, 'в семье Олега'),stat(D.people.length-main.length,'связь проверяется',true),stat(Object.keys(D.sources).length,'источников'));
+      return;
+    }
     const facts = D.people.reduce((n, p) => n + p.facts.filter(isNew).length, 0)
       + D.places.reduce((n, pl) => n + pl.facts.filter(isNew).length, 0);
     document.getElementById('stats').append(
@@ -768,11 +806,11 @@
     const paternal = fatherMode();
     byId = Object.create(null);
     D.people.forEach(p => { byId[p.id] = p; });
-    document.title = paternal ? 'Родословная по отцу · Олег Меркулов' : motherTitle;
+    document.title = paternal ? 'Меркуловы из Корнягова · Линия по отцу' : motherTitle;
     document.body.classList.toggle('father-view', paternal);
     document.body.classList.toggle('father-start', missingFather() && D.people.length === 1);
     fatherToggle.checked = paternal;
-    kicker.textContent = paternal ? 'Семейное дерево · Олег Меркулов' : motherKicker;
+    kicker.textContent = paternal ? 'Весьегонский край · Линия по отцу' : motherKicker;
     document.querySelectorAll('[data-father]').forEach(el => { el.hidden = !paternal; });
     document.querySelectorAll('[data-mother]').forEach(el => { el.hidden = paternal; });
     document.getElementById('candidates-link').textContent = paternal ? 'Однофамильцы' : 'Возможные родственники';
@@ -793,10 +831,8 @@
     drawUnions();
     drawNodes();
     renderStats();
-    if (!paternal) {
-      renderFindings();
-      renderPlaces();
-    }
+    renderFindings();
+    renderPlaces();
     renderCandidates();
     renderPlan();
     renderSources();
@@ -834,6 +870,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTexts);
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => {
+      if (fatherMode()) { drawGenLabels(); fitTexts(); }
       if (touched) return;
       Object.assign(view, startView());
       applyView();

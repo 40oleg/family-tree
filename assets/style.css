@@ -379,3 +379,49 @@ dialog.scan img { display: block; max-width: 100%; max-height: 74vh; margin: 0 a
 .previous-highlights li { background: var(--surface); border-color: var(--line); }
 .previous-highlights p { color: var(--ink); }
 .previous-highlights li::marker { color: var(--ink-2); }
+
+/* Линия по отцу */
+.node .p-initial { text-anchor: middle; font: 700 21px 'PT Serif', Georgia, serif; fill: var(--found-ink); }
+.node.me .p-initial { fill: var(--me); }
+.father-view .node .ph-bg { fill: var(--surface); stroke: var(--found-border); }
+.father-view .node.me .ph-bg { fill: var(--ph-bg); stroke: var(--line); }
+.father-view .lg-card.hyp { fill: var(--found-bg); stroke: var(--found); }
+.father-view .legend .lg:nth-child(2), .father-view .legend .lg:nth-child(4),
+.father-view .legend .lg:nth-child(6) { display: none; }
+.father-view .canvas { height: clamp(545px, 79vh, 820px); }
+.father-view .e.hyp.found { stroke-width: 2.8; }
+.father-view .stats { margin: 12px 0 6px; }
+.father-view .stat { padding: 6px 11px; }
+.father-view .stat b { font-size: 21px; }
+.father-view .src-ref, .father-view .src-links { overflow-wrap:anywhere; }
+.father-view .p-head > div { min-width: 0; }
+.father-view .lead { max-width: 860px; }
+.father-view .updated { max-width: 100%; }
+.father-view .top { padding: 22px 0 12px; }
+.father-view .stat span { line-height: 1.3; }
+@media (max-width: 760px) {
+  .father-view .canvas { height: clamp(350px, 105vw, 630px); }
+  .father-view .toolbar { gap: 8px; }
+  .father-view .legend { font-size: 13px; gap: 3px 12px; }
+  .father-view .stats { gap: 5px; }
+  .father-view .stat { font-size: 13px; padding: 5px 8px; gap: 5px; }
+  .father-view .stat b { font-size: 17px; }
+  .father-view .lead { font-size: 16px; }
+  .father-view .top { padding: 16px 0 10px; }
+  .father-view .updated { line-height: 1.3; }
+}
+
+.father-view .node .n1 { font-size: 17.5px; }
+.father-view .node .n2, .father-view .node .yr, .father-view .node .role { font-size: 15px; }
+.father-view .pill text { font-size: 12px; }
+.compact-branch .node .ph, .compact-branch .node .yr { display:none; }
+.compact-branch .node > text { text-anchor:middle; }
+.compact-branch .node .n1 { font-size: 28px; }
+.compact-branch .node .n2, .compact-branch .node .role { font: 400 24px 'PT Sans',sans-serif; fill:var(--ink-2); }
+.compact-branch .pill text { font-size: 19px; }
+.compact-branch .node.hyp.found .card { stroke-dasharray:8 6; stroke-width:3; }
+@media(max-width: 560px) {
+  .father-view .toolbar { gap: 6px; }
+  .father-view .legend { font-size: 12px; }
+  .father-view .canvas { height:clamp(330px,92vw,530px); }
+}
