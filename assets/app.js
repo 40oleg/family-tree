@@ -93,7 +93,7 @@
       const ps = u.partners.map(id => byId[id]).sort((a, b) => a.x - b.x);
       const kids = (u.children || []).map(c => Object.assign({ p: byId[c.id] }, c));
       const members = u.partners.concat(kids.map(k => k.id));
-      const g = sv('g', { class: 'ug' + (u.hyp ? ' hx' : ''), 'data-m': members.join(' ') });
+      const g = sv('g', { class: 'ug' + (u.hyp && !u.siblings ? ' hx' : ''), 'data-m': members.join(' ') });
       gEdges.append(g);
 
       const t0 = top(ps[0]);
@@ -115,6 +115,14 @@
 
       const parents = ps.map(shortName).join(' и ');
       const busY = t0 + NH + (stride() - NH) / 2;
+      // Братство установлено, личность отца ещё проверяется. Показать братьев и без его карточки.
+      if (u.siblings && kids.length === 2) {
+        const [left,right] = kids.map(k=>k.p).sort((a,b)=>a.x-b.x);
+        const tip = linkTip(shortName(left), shortName(right) + ' (братья)', u.siblings.r, u.siblings.s);
+        edge(g, 'M'+dx+','+y0+'V'+busY, u.r, u.f, linkTip(parents, 'отец братьев', u.r, u.s), u.hyp);
+        edge(g, 'M'+cx(left)+','+top(left)+'V'+busY+'H'+cx(right)+'V'+top(right), u.siblings.r, u.f, tip);
+        return;
+      }
       const main = kids.filter(k => !k.p.hyp);
       const extra = kids.filter(k => k.p.hyp);
       let minX = dx;
@@ -250,7 +258,7 @@
 
   // Длинные имена ужимаются по ширине карточки, плашки «новое» подгоняются под текст.
   function fitTexts() {
-    const narrow = fatherMode() && showHyp && svg.getBoundingClientRect().width < 680;
+    const narrow = fatherMode() && visible().length > 2 && svg.getBoundingClientRect().width < 680;
     svg.classList.toggle('compact-branch', narrow);
     gNodes.querySelectorAll('.node').forEach(n => {
       if (n.classList.contains('hx') && !showHyp) return;
@@ -457,7 +465,7 @@
       const me = kids.find(c => c.id === id);
       if (me) {
         (weak(me) ? r.maybeParents : r.parents).push(...u.partners);
-        kids.forEach(c => { if (c.id !== id) (weak(me) || weak(c) ? r.maybeSiblings : r.siblings).push(c.id); });
+        kids.forEach(c => { if (c.id !== id) ((u.siblings ? weak(u.siblings) : weak(me) || weak(c)) ? r.maybeSiblings : r.siblings).push(c.id); });
       }
     });
     const uniq = (a, sure) => [...new Set(a)].filter(x => !(sure || []).includes(x)).map(x => byId[x]);
@@ -527,7 +535,7 @@
 
   function renderPanel(p, fam) {
     panel.textContent = '';
-    const badge = fatherMode() && p.id === 'vladimir_m' ? h('span', {class:'badge found'}, 'со слов семьи') : p.hyp
+    const badge = fatherMode() && p.r === 'doc' ? h('span', {class:'badge found'}, 'по документу') : fatherMode() && p.r === 'fam' && !p.me ? h('span', {class:'badge found'}, 'со слов семьи') : p.hyp
       ? h('span', { class: 'badge hyp' }, 'возможный родственник — родство не доказано')
       : p.f ? h('span', { class: 'badge found' }, 'найден в ходе исследования')
         : h('span', { class: 'badge known' }, 'известен ранее');
@@ -543,6 +551,7 @@
           h('div', { class: 'p-badges' }, badge, !fatherMode() && p.living ? h('span', { class: 'badge known' }, 'о живущих — только имя') : null))),
       p.photo ? h('p', { class: 'p-credit' }, p.photo.credit, photoSrc ? h('span', { class: 'src-links' }, links(photoSrc)) : null) : null,
       p.alt ? h('p', { class: 'p-alt' }, p.alt) : null,
+      p.relatedPhoto ? h('div',{class:'relation-picture'}, h('h3',{},'Из истории семьи'), historicalPhoto(p.relatedPhoto)) : null,
       h('h3', {}, 'Факты и источники'),
       h('ul', { class: 'facts' }, p.facts.map(factItem)),
       relBlock(fam)]);
@@ -595,6 +604,7 @@
   const scan = document.getElementById('scan');
   function openScan(im, so) {
     const img = scan.querySelector('img');
+    img.setAttribute('referrerpolicy','no-referrer');
     img.src = im.src;
     img.alt = im.cap;
     scan.querySelector('.scan-cap').textContent = im.cap;
@@ -678,7 +688,7 @@
     if (stats.hidden) return;
     const main = D.people.filter(p => !p.hyp);
     if (fatherMode()) {
-      stats.append(stat(main.length, 'в семье Олега'),stat(D.people.length-main.length,'связь проверяется',true),stat(Object.keys(D.sources).length,'источников'));
+      stats.append(stat(main.length, 'в семье Олега'), stat(D.people.length-main.length, 'гипотеза', true), stat(Object.keys(D.sources).length, 'источников'));
       return;
     }
     const facts = D.people.reduce((n, p) => n + p.facts.filter(isNew).length, 0)
@@ -725,8 +735,31 @@
       h('ul', { class: 'facts' }, facts.map(factItem))))));
   }
 
+  // Сохраняем ссылку на оригинал, если библиотека ограничивает показ с другого сайта.
+  function historicalPhoto(ph) {
+    const full = ph.src || ph.original;
+    const fallback = h('a', {class:'pl-other', href:ph.page, target:'_blank', rel:'noopener noreferrer', hidden:true}, 'Фотография в источнике ↗');
+    const label = ph.credit;
+    const button = h('button', { type:'button', class:'pl-photo', 'aria-label':'Открыть фото. ' + ph.cap,
+      onclick: () => openScan({src:full,cap:ph.cap}, {t:label, urls:[['Источник',ph.page]]}) });
+    const pic = h('img',{alt:ph.cap,loading:'lazy',referrerpolicy:'no-referrer'});
+    pic.addEventListener('error', () => { button.hidden = true; fallback.hidden = false; });
+    pic.src=full;
+    button.append(pic);
+    return h('figure', {class:'history-photo'},button,fallback,
+      h('figcaption',{},ph.cap,h('a',{class:'pl-credit',href:ph.page,target:'_blank',rel:'noopener noreferrer'},label)));
+  }
+
   function placePhotos(pl) {
     if (!pl.photos || !pl.photos.length) return null;
+    if (fatherMode()) {
+      const pictures = pl.photos;
+      const first = pictures.length > 3 ? 1 : pictures.length;
+      return h('div', {class:'pl-photos paternal-photos'}, pictures.slice(0,first).map(historicalPhoto),
+        first < pictures.length ? h('details',{class:'more-photos'},
+          h('summary',{},'Ещё ' + (pictures.length-first) + ' снимков деревни · 2024'),
+          h('div',{class:'pl-photos'},pictures.slice(first).map(historicalPhoto))) : null);
+    }
     return h('div', { class: 'pl-photos' }, pl.photos.map(ph => h('figure', {},
       h('button', {
         type: 'button', class: 'pl-photo', title: 'Открыть фото',
@@ -813,6 +846,7 @@
     kicker.textContent = paternal ? 'Весьегонский край · Линия по отцу' : motherKicker;
     document.querySelectorAll('[data-father]').forEach(el => { el.hidden = !paternal; });
     document.querySelectorAll('[data-mother]').forEach(el => { el.hidden = paternal; });
+    document.getElementById('places-link').textContent = paternal ? 'Места и фото' : 'Места';
     document.getElementById('candidates-link').textContent = paternal ? 'Однофамильцы' : 'Возможные родственники';
     document.getElementById('legend').hidden = paternal && D.people.length === 1;
     document.getElementById('hyp-label').hidden = !D.people.some(p => p.hyp);

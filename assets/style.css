@@ -425,3 +425,19 @@ dialog.scan img { display: block; max-width: 100%; max-height: 74vh; margin: 0 a
   .father-view .legend { font-size: 12px; }
   .father-view .canvas { height:clamp(330px,92vw,530px); }
 }
+
+/* Места на отцовской ветви и фотографии к рассказам. */
+.father-view .e.solid.found { stroke-width: 2.7; }
+.father-view .history-photo { min-width:0; margin:0; }
+.father-view .history-photo .pl-photo { display:block; width:100%; padding:0; background:var(--page,transparent); }
+.father-view .history-photo .pl-photo[hidden], .father-view .pl-other[hidden] { display:none; }
+.father-view .history-photo img { display:block; max-width:100%; height:100%; width:100%; object-fit:contain; }
+.father-view .history-photo figcaption { font-size:14px; padding-top:5px; line-height:1.42; }
+.father-view .history-photo .pl-credit { color:var(--link,#375871); margin-top:3px; font-size:13px; }
+.father-view .pl-other { display:block; background:var(--found-bg); padding:10px; border-radius:8px; font-size:14px; }
+.father-view .more-photos { grid-column:1/-1; margin-top:6px; }
+.father-view .more-photos summary { cursor:pointer; font-size:15px; color:var(--found-ink); padding:6px 0; font-weight:700; }
+.father-view .paternal-photos { grid-template-columns:1fr; }
+.father-view .paternal-photos > .history-photo .pl-photo { aspect-ratio:auto; height:216px; }
+.father-view .relation-picture .pl-photo { aspect-ratio:auto; height:155px; }
+.father-view .relation-picture { margin-top:8px; }

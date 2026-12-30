@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=20261231-kornyagovo1">
+<link rel="stylesheet" href="assets/style.css?v=20261231-merk4">
 </head>
 <body>
 <header class="top">
@@ -22,7 +22,7 @@
     </div>
     <div data-father hidden>
       <h1>Меркуловы из Корнягова</h1>
-      <p class="lead">Отец Олега — <strong>Владимир Меркулов</strong>. Выше него пунктиром показаны возможные родственные связи. <a href="#findings">Что удалось найти в документах</a></p>
+      <p class="lead">Отец Олега — <strong>Владимир</strong>, дед — <strong>Геннадий Фёдорович</strong>, прадед — <strong>Фёдор Андреевич</strong>. Брат прадеда — <strong>Василий Андреевич</strong>. <a href="#places">Фотографии мест</a></p>
     </div>
     <div class="stats" id="stats"></div>
     <p class="updated" id="updated"></p>
@@ -38,7 +38,7 @@
     <div class="section-links">
     <a href="#tree">Дерево</a>
     <a href="#findings">Новые находки</a>
-    <a href="#places">Места</a>
+    <a href="#places" id="places-link">Места</a>
     <a href="#candidates" id="candidates-link">Возможные родственники</a>
     <a href="#plan">Что дальше</a>
     <a href="#sources">Источники</a>
@@ -76,7 +76,7 @@
         <aside id="panel" class="panel" hidden aria-live="polite"></aside>
       </div>
       <p class="hint" data-mother>Колёсико мыши или два пальца — масштаб, перетаскивание — сдвиг. Нажмите на человека, чтобы открыть факты и источники. Наведите на линию, чтобы увидеть, чем подтверждена связь. Карточки с пунктирной рамкой — возможные родственники: родство не доказано, переключатель «Возможные родственники» их скрывает.</p>
-      <p class="hint" data-father hidden>Выберите человека, чтобы прочитать его историю. Снимите галочку «Возможные родственники», чтобы оставить только Олега и Владимира. <a href="#plan">Как проверить остальные связи</a></p>
+      <p class="hint" data-father hidden>Выберите человека, чтобы прочитать его историю. Пунктиром показана версия об отце братьев. <a href="#plan">Что ещё предстоит выяснить</a></p>
       <noscript><p class="hint">Для интерактивного дерева нужен JavaScript.</p></noscript>
     </div>
   </section>
@@ -84,7 +84,7 @@
   <section id="findings" class="section">
     <div class="wrap">
       <h2>Новые находки</h2>
-      <p class="sub" data-father hidden>В каждой карточке указаны источники. Документ может подтверждать событие в жизни человека, пока связь этого человека с семьёй ещё проверяется.</p>
+      <p class="sub" data-father hidden>Семья подтвердила родство. В карточках можно отдельно проверить сведения из газеты, воинских документов и Книги памяти.</p>
       <p class="sub" data-mother>Новые сведения и уточнения отмечены зелёным. <a href="research-hero-family.html#vauch1865">Кого Яков крестил в Глинском</a> · <a href="research-2026-10-31.html">Итог глубокого исследования и оценка эффективности</a> · <a href="research-2026-10-30.html">Первые два раунда</a>.</p>
       <div id="findings-body"></div>
     </div>
@@ -93,7 +93,7 @@
   <section id="places" class="section">
     <div class="wrap">
       <h2>Места</h2>
-      <p class="sub" data-father hidden>История деревни, фотография 1979 года и сведения о том, где записывали семьи.</p>
+      <p class="sub" data-father hidden>Снимки Корнягова, старой кузницы и Воскресенской церкви. Под каждым фото есть ссылка на источник.</p>
       <p class="sub" data-mother>Где жила семья и что об этих местах удалось узнать. Зелёным выделены новые места и дополнения к прежним записям.</p>
       <div id="places-body"></div>
     </div>
@@ -117,7 +117,7 @@
     <div class="wrap">
       <h2>Что дальше</h2>
       <p class="sub" data-mother>Запросы в архивы и вопросы к родным, которые могут продвинуть дерево дальше.</p>
-      <p class="sub" data-father hidden>Какие записи могут подтвердить или исключить каждую из версий.</p>
+      <p class="sub" data-father hidden>Ищем мать Геннадия и родителей Фёдора и Василия.</p>
       <div id="plan-body"></div>
     </div>
   </section>
@@ -151,7 +151,7 @@
 </dialog>
 
 <script src="assets/data.js?v=20261230-branches1"></script>
-<script src="assets/father.js?v=20261231-kornyagovo2"></script>
-<script src="assets/app.js?v=20261231-kornyagovo1"></script>
+<script src="assets/father.js?v=20261231-merk4"></script>
+<script src="assets/app.js?v=20261231-merk4"></script>
 </body>
 </html>
