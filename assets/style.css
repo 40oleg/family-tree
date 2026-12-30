@@ -93,8 +93,29 @@ button { font: inherit; }
 .updated { font-size: 14px; color: var(--muted); margin: 6px 0 0; max-width: 780px; }
 
 .tabs { position: sticky; top: 0; z-index: 30; background: var(--bg-a); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.tabs .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
-.tabs .wrap::-webkit-scrollbar { display: none; }
+.tabs .wrap { display: flex; gap: 10px; align-items: center; }
+.section-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.section-links::-webkit-scrollbar { display: none; }
+.line-choice:not([hidden]) {
+  display: inline-flex; flex: none; align-items: center; gap: 8px; color: var(--ink);
+  padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); cursor: pointer; font-weight: 700; font-size: 15px;
+}
+.line-choice input { width: 17px; height: 17px; accent-color: var(--doc); margin: 0; }
+.line-choice:has(:checked) { border-color: var(--doc); color: var(--doc); background: var(--doc-bg); }
+.line-choice:focus-within { outline: 2px solid var(--sel); outline-offset: 2px; }
+.legend[hidden], .toggle[hidden], .stats[hidden], [data-mother][hidden], [data-father][hidden] { display: none; }
+.father-start .canvas { height: clamp(354px, 51vh, 520px); }
+.father-start .controls { width: 100%; justify-content: space-between; }
+.father-gap { cursor: pointer; }
+.father-gap rect { fill: var(--doc-bg); stroke: var(--doc); }
+.father-gap:focus-visible rect { stroke-width: 3; }
+.father-gap text { text-anchor: middle; fill: var(--doc); font: 15px 'PT Sans', sans-serif; }
+.father-gap text:first-of-type { font-size: 17px; font-weight: 700; }
+.father-gap text:last-of-type { text-decoration: underline; font-size: 14px; }
+.father-gap path { fill: none; stroke: var(--doc); stroke-dasharray: 2 6; stroke-width: 2; }
+.father-view .cand { border-style: solid; }
+.father-view .cand dt.pro, .father-view .cand dt.contra { color: var(--doc); }
 .tabs a { padding: 11px 12px 9px; color: var(--ink-2); text-decoration: none; white-space: nowrap; font-weight: 700; font-size: 15px; border-bottom: 2px solid transparent; }
 .tabs a:hover { color: var(--ink); border-bottom-color: var(--edge); }
 
@@ -330,6 +351,14 @@ dialog.scan img { display: block; max-width: 100%; max-height: 74vh; margin: 0 a
 
 /* ---------- узкие экраны ---------- */
 @media (max-width: 760px) {
+  .tabs .wrap { gap: 6px; }
+  .line-choice:not([hidden]) { font-size: 14px; padding: 8px; gap: 6px; }
+  .zoom { flex-wrap: wrap; }
+  .section-links a { padding-inline: 9px; }
+  .p-name, .p-badges { overflow-wrap: anywhere; }
+  .p-head > div { min-width: 0; }
+  .badge { max-width: 100%; }
+  .chip { white-space: normal; }
   .controls { width: 100%; }
   .controls input[type=search] { min-width: 0; flex: 1 1 100%; }
   .canvas { height: 66vh; }

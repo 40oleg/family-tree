@@ -3,7 +3,11 @@
 (() => {
   'use strict';
 
-  const D = window.FAMILY;
+  const mother = window.FAMILY;
+  const father = window.FATHER_LINE;
+  let D = mother;
+  const fatherMode = () => D === father;
+  const missingFather = () => fatherMode() && !D.unions.some(u => u.children.some(c => c.id === 'oleg'));
   const NS = 'http://www.w3.org/2000/svg';
   const SX = 272; // шаг по горизонтали между соседями
   const NW = 248; // ширина карточки
@@ -20,8 +24,7 @@
   };
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const byId = {};
-  D.people.forEach(p => { byId[p.id] = p; });
+  let byId = Object.create(null);
 
   /* ---------- построение элементов ---------- */
 
@@ -195,6 +198,23 @@
     });
   }
 
+  // Подсказка не создаёт личность и не участвует в родственных связях или статистике.
+  function drawGap() {
+    if (!missingFather()) return;
+    const p = byId.oleg;
+    const hint = sv('a', {
+      href: '#plan', class: 'father-gap', 'aria-label': 'Отец Олега. Как найти имя?',
+      transform: `translate(${cx(p) - NW / 2},${top(p) - RY})`
+    });
+    hint.append(
+      sv('rect', { width: NW, height: NH, rx: 12 }),
+      sv('text', { x: NW / 2, y: 29 }, 'Отец Олега'),
+      sv('text', { x: NW / 2, y: 53 }, 'Имя пока неизвестно'),
+      sv('text', { x: NW / 2, y: 78 }, 'Как установить имя?'),
+      sv('path', { d: `M${NW / 2},${NH}V${RY}` }));
+    gDeco.append(hint);
+  }
+
   function drawGroups() {
     (D.groups || []).forEach(gr => {
       const ps = gr.ids.map(id => byId[id]);
@@ -212,6 +232,7 @@
 
   function drawGenLabels() {
     gLabels.textContent = '';
+    if (missingFather() && visible().length === 1) return;
     const vis = visible();
     const left = Math.min(...vis.map(p => cx(p) - NW / 2)) - 28;
     const gens = new Set(vis.map(p => p.gen));
@@ -252,7 +273,7 @@
 
   const view = { x: 0, y: 0, k: 1 };
   let anim = 0;
-  const clampK = k => Math.min(2.4, Math.max(0.12, k));
+  const clampK = k => Math.min(2.4, Math.max(0.01, k));
   const applyView = () => vp.setAttribute('transform', `translate(${view.x.toFixed(1)},${view.y.toFixed(1)}) scale(${view.k.toFixed(4)})`);
 
   function zoomAt(px, py, f) {
@@ -265,11 +286,12 @@
   }
   function bounds() {
     const vis = visible();
+    const compact = missingFather() && vis.length === 1;
     return {
-      x1: Math.min(...vis.map(p => cx(p) - NW / 2)) - 150,
-      x2: Math.max(...vis.map(p => cx(p) + NW / 2)) + 24,
-      y1: Math.min(...vis.map(top)) - 52,
-      y2: Math.max(...vis.map(p => top(p) + NH)) + 24
+      x1: Math.min(...vis.map(p => cx(p) - NW / 2)) - (compact ? 16 : 150),
+      x2: Math.max(...vis.map(p => cx(p) + NW / 2)) + (compact ? 16 : 24),
+      y1: Math.min(...vis.map(top), missingFather() ? top(byId.oleg) - RY : Infinity) - (compact ? 16 : 52),
+      y2: Math.max(...vis.map(p => top(p) + NH)) + (compact ? 16 : 24)
     };
   }
   function fitView() {
@@ -397,7 +419,7 @@
   // Связи-предположения (r: 'hyp') идут отдельно, в строки «Возможные …».
   function family(id) {
     const r = { parents: [], maybeParents: [], spouses: [], children: [], maybeChildren: [], siblings: [], maybeSiblings: [] };
-    const weak = c => c.r === 'hyp';
+    const weak = c => c.r === 'hyp' || c.r === 'prob';
     D.unions.forEach(u => {
       const kids = u.children || [];
       if (u.partners.includes(id)) {
@@ -588,7 +610,6 @@
 
   const search = document.getElementById('search');
   const datalist = document.getElementById('people-list');
-  D.people.forEach(p => datalist.append(h('option', { value: p.full })));
   const norm = s => (s || '').toLowerCase().replace(/ё/g, 'е').trim();
   function findPerson(q) {
     q = norm(q);
@@ -616,6 +637,11 @@
   const stat = (n, label, green) => h('div', { class: 'stat' + (green ? ' found' : '') }, h('b', {}, n), h('span', {}, label));
 
   function renderStats() {
+    const updated = document.getElementById('updated');
+    updated.textContent = `Обновлено ${D.updated}. ${D.status}`;
+    const stats = document.getElementById('stats');
+    stats.hidden = missingFather() && D.people.length === 1;
+    if (stats.hidden) return;
     const main = D.people.filter(p => !p.hyp);
     const facts = D.people.reduce((n, p) => n + p.facts.filter(isNew).length, 0)
       + D.places.reduce((n, pl) => n + pl.facts.filter(isNew).length, 0);
@@ -627,7 +653,6 @@
       stat(facts, 'новых сведений и уточнений', true));
     const newPlaces = D.places.filter(pl => pl.f).length;
     if (newPlaces) document.getElementById('stats').append(stat(newPlaces, 'новых мест', true));
-    document.getElementById('updated').textContent = `Обновлено ${D.updated}. ${D.status}`;
   }
 
   function sourceLine(keys) {
@@ -643,7 +668,7 @@
   function renderFindings() {
     const root = document.getElementById('findings-body');
     root.append(h('ol', { class: 'highlights' }, D.highlights.map(x => h('li', {},
-      h('span', { class: 'newtag' }, 'НОВОЕ · 30.10.2026'),
+      h('span', { class: 'newtag' }, x.date ? 'НОВОЕ · ' + x.date : 'НОВОЕ'),
       h('p', {}, x.t),
       h('div', { class: 'hl-m' }, x.ids.map(id => personBtn(byId[id], () => showInTree(id)))),
       sourceLine(x.s)))));
@@ -689,8 +714,8 @@
     document.getElementById('candidates-body').append(h('div', { class: 'cands' }, D.candidates.map(c => h('article', { class: 'cand' },
       h('h4', {}, c.name),
       h('dl', {},
-        h('dt', { class: 'pro' }, 'Совпадает'), h('dd', {}, c.pro),
-        h('dt', { class: 'contra' }, 'Не совпадает'), h('dd', {}, c.contra),
+        h('dt', { class: 'pro' }, fatherMode() ? 'Что известно' : 'Совпадает'), h('dd', {}, c.pro),
+        h('dt', { class: 'contra' }, fatherMode() ? 'Чего не хватает' : 'Не совпадает'), h('dd', {}, c.contra),
         h('dt', {}, 'Вывод'), h('dd', {}, c.verdict)),
       srcBlock(c.s),
       c.id ? h('button', { type: 'button', class: 'linkbtn', onclick: () => showInTree(c.id) }, 'Показать в дереве') : null))));
@@ -723,22 +748,90 @@
 
   /* ---------- запуск ---------- */
 
-  drawGroups();
-  drawUnions();
-  drawNodes();
-  drawGenLabels();
-  renderStats();
-  renderFindings();
-  renderPlaces();
-  renderCandidates();
-  renderPlan();
-  renderSources();
-  setHyp(showHyp);
-  fitTexts();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTexts);
+  const fatherToggle = document.getElementById('father-toggle');
+  const kicker = document.getElementById('line-kicker');
+  const motherTitle = document.title;
+  const motherKicker = kicker.textContent;
+  const filters = new Map();
 
-  Object.assign(view, startView());
-  applyView();
+  function renderLine(data, pid) {
+    cancelAnimationFrame(anim);
+    pointers.clear();
+    svg.classList.remove('focus', 'dragging');
+    touched = false;
+    moved = 0;
+    selectedId = null;
+    panel.hidden = true;
+    panel.replaceChildren();
+    filters.set(D, showHyp);
+    D = data;
+    const paternal = fatherMode();
+    byId = Object.create(null);
+    D.people.forEach(p => { byId[p.id] = p; });
+    document.title = paternal ? 'Родословная по отцу · Олег Меркулов' : motherTitle;
+    document.body.classList.toggle('father-view', paternal);
+    document.body.classList.toggle('father-start', missingFather() && D.people.length === 1);
+    fatherToggle.checked = paternal;
+    kicker.textContent = paternal ? 'Семейное дерево · Олег Меркулов' : motherKicker;
+    document.querySelectorAll('[data-father]').forEach(el => { el.hidden = !paternal; });
+    document.querySelectorAll('[data-mother]').forEach(el => { el.hidden = paternal; });
+    document.getElementById('candidates-link').textContent = paternal ? 'Однофамильцы' : 'Возможные родственники';
+    document.getElementById('legend').hidden = paternal && D.people.length === 1;
+    document.getElementById('hyp-label').hidden = !D.people.some(p => p.hyp);
+    document.getElementById('zoom-fit').textContent = paternal ? 'Вся линия' : 'Всё дерево';
+    svg.setAttribute('aria-label', paternal ? 'Родословная по отцу' : 'Родословная по матери');
+    search.value = '';
+    datalist.replaceChildren(...D.people.map(p => h('option', { value: p.full })));
+    gDeco.replaceChildren(gLabels);
+    gEdges.replaceChildren();
+    gNodes.replaceChildren();
+    for (const id of ['stats','findings-body','places-body','candidates-body','plan-body','sources-body']) {
+      document.getElementById(id).replaceChildren();
+    }
+    drawGroups();
+    drawGap();
+    drawUnions();
+    drawNodes();
+    renderStats();
+    if (!paternal) {
+      renderFindings();
+      renderPlaces();
+    }
+    renderCandidates();
+    renderPlan();
+    renderSources();
+    setHyp(filters.get(D) ?? true);
+    fitTexts();
+    Object.assign(view, startView());
+    applyView();
+    if (pid && byId[pid]) select(pid, true);
+    else if (pid) setParam(null);
+  }
+
+  function restoreLine() {
+    const params = new URLSearchParams(location.search);
+    const requested = father && params.get('line') === 'father' ? father : mother;
+    const pid = params.get('p');
+    if (requested !== D || !byId.oleg) renderLine(requested, pid);
+    else if (pid && byId[pid] && selectedId !== pid) select(pid, true);
+    else if (!pid && selectedId) clearSelection();
+  }
+
+  document.getElementById('line-choice').hidden = !father;
+  fatherToggle.addEventListener('change', () => {
+    const paternal = fatherToggle.checked;
+    const url = new URL(location.href);
+    if (paternal) url.searchParams.set('line', 'father');
+    else url.searchParams.delete('line');
+    url.searchParams.delete('p');
+    url.hash = 'tree';
+    try { history.pushState(null, '', url); } catch (err) { /* локальный просмотр */ }
+    renderLine(paternal ? father : mother);
+    document.getElementById('tree').scrollIntoView({ block: 'start' });
+  });
+  window.addEventListener('popstate', restoreLine);
+  restoreLine();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTexts);
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => {
       if (touched) return;
@@ -747,6 +840,4 @@
     }).observe(svg);
   }
 
-  const pid = new URLSearchParams(location.search).get('p');
-  if (pid && byId[pid]) select(pid, true);
 })();
